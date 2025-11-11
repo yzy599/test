@@ -3,116 +3,430 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>领导去向状态看板</title>
-    <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <title>五子棋AI对战</title>
+    <style>
+        body {
+            background-color: #f0f0f0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+        
+        #game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        #game-canvas {
+            background-color: #f3d2b5;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            margin: 20px 0;
+        }
+        
+        #status {
+            font-size: 20px;
+            text-align: center;
+            margin-top: 10px;
+            height: 30px;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #8B4513;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        button:hover {
+            background-color: #A0522D;
+        }
+        
+        .mode-selector {
+            margin-top: 10px;
+        }
+        
+        .mode-selector label {
+            margin: 0 10px;
+            cursor: pointer;
+        }
+    </style>
 </head>
 <body>
-    <div class="container">
-        <header class="dashboard-header">
-            <div class="header-content">
-                <h1>领导去向状态看板</h1>
-                <p><i class="fas fa-broadcast-tower"></i> 实时数据同步</p>
-            </div>
-            <div class="header-controls">
-                <button class="theme-toggle" id="themeToggle">
-                    <i class="fas fa-moon"></i>
-                </button>
-                <button class="refresh-button" id="refreshButton">
-                    <i class="fas fa-sync-alt"></i>
-                    刷新数据
-                </button>
-            </div>
-        </header>
-
-        <div class="time-stamps">
-            <p class="timestamp" id="timestamp"><i class="far fa-clock"></i> 最后更新：--:--:--</p>
-            <p class="timestamp" id="currentTime"><i class="fas fa-clock"></i> 当前时间：--:--:--</p>
+    <div id="game-container">
+        <h1>五子棋AI对战</h1>
+        <canvas id="game-canvas" width="400" height="400"></canvas>
+        <div id="status">请选择游戏模式</div>
+        
+        <div class="mode-selector">
+            <label>
+                <input type="radio" name="game-mode" value="pvp" checked> 人人对战
+            </label>
+            <label>
+                <input type="radio" name="game-mode" value="pvc"> 人机对战
+            </label>
         </div>
-
-        <div class="carousel-container">
-            <div class="table-container">
-                <div class="table-header">
-                    <div>序号</div>
-                    <div>状态</div>
-                    <div>姓名</div>
-                    <div>职位</div>
-                </div>
-                <div class="table-body" id="tableBody">
-                    <!-- Data rows will be dynamically inserted here -->
-                </div>
-            </div>
-            <div class="controls">
-                <div class="row-count-control">
-                    <label for="rowCount"><i class="fas fa-list"></i> 显示行数</label>
-                    <div class="number-input">
-                        <button class="minus" id="decreaseRows">-</button>
-                        <input type="number" id="rowCount" min="2" max="100" value="5">
-                        <button class="plus" id="increaseRows">+</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-            
-        <div class="stats-container">
-            <div class="stat-card stat-available">
-                <div class="stat-header">
-                    <div class="stat-header-content">
-                        <span class="stat-title">在岗</span>
-                        <div class="stat-icon">
-                            <i class="fas fa-check"></i>
-                        </div>
-                    </div>
-                    <div class="stat-count" id="availableCount">0</div>
-                </div>
-            </div>
-            
-            <div class="stat-card stat-busy">
-                <div class="stat-header">
-                    <div class="stat-header-content">
-                        <span class="stat-title">会议</span>
-                        <div class="stat-icon">
-                            <i class="fas fa-clock"></i>
-                        </div>
-                    </div>
-                    <div class="stat-count" id="busyCount">0</div>
-                </div>
-            </div>
-            
-            <div class="stat-card stat-away">
-                <div class="stat-header">
-                    <div class="stat-header-content">
-                        <span class="stat-title">出差</span>
-                        <div class="stat-icon">
-                            <i class="fas fa-plane"></i>
-                        </div>
-                    </div>
-                    <div class="stat-count" id="awayCount">0</div>
-                </div>
-            </div>
-            
-            <div class="stat-card stat-break">
-                <div class="stat-header">
-                    <div class="stat-header-content">
-                        <span class="stat-title">休息</span>
-                        <div class="stat-icon">
-                            <i class="fas fa-coffee"></i>
-                        </div>
-                    </div>
-                    <div class="stat-count" id="breakCount">0</div>
-                </div>
-            </div>
+        
+        <div class="controls">
+            <button id="restart-btn">重新开始</button>
+            <button id="undo-btn">悔棋</button>
         </div>
     </div>
+
     <script>
-       window.dingtalkAgentConfig = {
-        code: 'reDaONknxh',
-        orbIcon: '',
-       }
-      </script>
-      <script
-       src="https://g.alicdn.com/dingding-frontend/dd-lui-inside/0.0.6/magicOrb.js"
-       defer>
-      </script>
+        // 获取画布和上下文
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+        const statusDiv = document.getElementById('status');
+        const restartBtn = document.getElementById('restart-btn');
+        const undoBtn = document.getElementById('undo-btn');
+        const gameModeRadios = document.getElementsByName('game-mode');
+        
+        // 棋盘参数
+        const BOARD_SIZE = 15;
+        const CELL_SIZE = canvas.width / (BOARD_SIZE - 1);
+        const BOARD_PADDING = 0;
+        
+        // 游戏状态
+        let board = [];
+        let currentPlayer = 1; // 1为黑棋，2为白棋
+        let gameOver = false;
+        let winner = 0;
+        let gameMode = 'pvp'; // 'pvp' 或 'pvc'
+        let moveHistory = []; // 记录棋局历史，用于悔棋
+        
+        // 初始化棋盘
+        function initBoard() {
+            board = [];
+            for (let i = 0; i < BOARD_SIZE; i++) {
+                board[i] = new Array(BOARD_SIZE).fill(0);
+            }
+            moveHistory = [];
+        }
+        
+        // 绘制棋盘
+        function drawBoard() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // 绘制棋盘背景
+            ctx.fillStyle = '#f3d2b5';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // 绘制网格线
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 1;
+            
+            for (let i = 0; i < BOARD_SIZE; i++) {
+                // 水平线
+                ctx.beginPath();
+                ctx.moveTo(0, i * CELL_SIZE);
+                ctx.lineTo(canvas.width, i * CELL_SIZE);
+                ctx.stroke();
+                
+                // 垂直线
+                ctx.beginPath();
+                ctx.moveTo(i * CELL_SIZE, 0);
+                ctx.lineTo(i * CELL_SIZE, canvas.height);
+                ctx.stroke();
+            }
+            
+            // 绘制棋子
+            for (let row = 0; row < BOARD_SIZE; row++) {
+                for (let col = 0; col < BOARD_SIZE; col++) {
+                    if (board[row][col] !== 0) {
+                        drawPiece(col, row, board[row][col]);
+                    }
+                }
+            }
+        }
+        
+        // 绘制棋子
+        function drawPiece(col, row, player) {
+            const x = Math.round(col * CELL_SIZE);
+            const y = Math.round(row * CELL_SIZE);
+            
+            ctx.beginPath();
+            ctx.arc(x, y, CELL_SIZE/2 - 2, 0, Math.PI * 2);
+            
+            if (player === 1) { // 黑棋
+                ctx.fillStyle = '#000';
+            } else { // 白棋
+                ctx.fillStyle = '#fff';
+                ctx.strokeStyle = '#000';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            }
+            
+            ctx.fill();
+        }
+        
+        // 检查胜利条件
+        function checkWin(row, col, player) {
+            const directions = [
+                [1, 0],  // 水平
+                [0, 1],  // 垂直
+                [1, 1],  // 左上到右下
+                [1, -1]  // 右上到左下
+            ];
+            
+            for (let [dx, dy] of directions) {
+                let count = 1; // 当前棋子
+                
+                // 正向检查
+                let r = row + dy;
+                let c = col + dx;
+                while (r >= 0 && r < BOARD_SIZE && c >= 0 && c < BOARD_SIZE && board[r][c] === player) {
+                    count++;
+                    r += dy;
+                    c += dx;
+                }
+                
+                // 反向检查
+                r = row - dy;
+                c = col - dx;
+                while (r >= 0 && r < BOARD_SIZE && c >= 0 && c < BOARD_SIZE && board[r][c] === player) {
+                    count++;
+                    r -= dy;
+                    c -= dx;
+                }
+                
+                if (count >= 5) {
+                    return true;
+                }
+            }
+            
+            return false;
+        }
+        
+        // AI算法 - 简单评估函数
+        function evaluatePosition(row, col, player) {
+            if (board[row][col] !== 0) return -1; // 位置已被占用
+            
+            let score = 0;
+            const directions = [
+                [1, 0],  // 水平
+                [0, 1],  // 垂直
+                [1, 1],  // 左上到右下
+                [1, -1]  // 右上到左下
+            ];
+            
+            // 临时放置棋子
+            board[row][col] = player;
+            
+            for (let [dx, dy] of directions) {
+                let count = 1; // 当前棋子
+                let blockCount = 0; // 阻挡数
+                
+                // 正向检查
+                let r = row + dy;
+                let c = col + dx;
+                while (r >= 0 && r < BOARD_SIZE && c >= 0 && c < BOARD_SIZE && board[r][c] === player) {
+                    count++;
+                    r += dy;
+                    c += dx;
+                }
+                if (r < 0 || r >= BOARD_SIZE || c < 0 || c >= BOARD_SIZE || board[r][c] !== 0) {
+                    blockCount++;
+                }
+                
+                // 反向检查
+                r = row - dy;
+                c = col - dx;
+                while (r >= 0 && r < BOARD_SIZE && c >= 0 && c < BOARD_SIZE && board[r][c] === player) {
+                    count++;
+                    r -= dy;
+                    c -= dx;
+                }
+                if (r < 0 || r >= BOARD_SIZE || c < 0 || c >= BOARD_SIZE || board[r][c] !== 0) {
+                    blockCount++;
+                }
+                
+                // 根据连子数和阻挡数评分
+                if (count >= 5) {
+                    score += 100000;
+                } else if (count === 4 && blockCount === 0) {
+                    score += 10000;
+                } else if (count === 4 && blockCount === 1) {
+                    score += 1000;
+                } else if (count === 3 && blockCount === 0) {
+                    score += 100;
+                } else if (count === 3 && blockCount === 1) {
+                    score += 10;
+                } else if (count === 2 && blockCount === 0) {
+                    score += 5;
+                }
+            }
+            
+            // 恢复棋盘状态
+            board[row][col] = 0;
+            
+            return score;
+        }
+        
+        // AI选择最佳位置
+        function getBestMove() {
+            let bestScore = -1;
+            let bestMove = null;
+            
+            // 优先考虑中心区域
+            const centerX = Math.floor(BOARD_SIZE / 2);
+            const centerY = Math.floor(BOARD_SIZE / 2);
+            
+            for (let row = 0; row < BOARD_SIZE; row++) {
+                for (let col = 0; col < BOARD_SIZE; col++) {
+                    if (board[row][col] === 0) {
+                        // 评估防守得分（防止对手获胜）
+                        const defendScore = evaluatePosition(row, col, 2); // AI是白棋
+                        // 评估进攻得分
+                        const attackScore = evaluatePosition(row, col, 1); // 假设对手是黑棋
+                        
+                        // 综合评分
+                        const totalScore = defendScore + attackScore;
+                        
+                        if (totalScore > bestScore) {
+                            bestScore = totalScore;
+                            bestMove = { row, col };
+                        }
+                    }
+                }
+            }
+            
+            return bestMove;
+        }
+        
+        // AI下棋
+        function makeAIMove() {
+            if (gameOver) return;
+            
+            setTimeout(() => {
+                const bestMove = getBestMove();
+                if (bestMove) {
+                    const { row, col } = bestMove;
+                    board[row][col] = 2; // AI是白棋
+                    moveHistory.push({ row, col, player: 2 });
+                    
+                    if (checkWin(row, col, 2)) {
+                        gameOver = true;
+                        winner = 2;
+                        statusDiv.textContent = 'AI获胜！';
+                    } else {
+                        currentPlayer = 1; // 切换到玩家
+                        statusDiv.textContent = '轮到黑棋';
+                    }
+                    
+                    drawBoard();
+                }
+            }, 500); // 延迟一下，模拟AI思考
+        }
+        
+        // 处理点击事件
+        canvas.addEventListener('click', function(e) {
+            if (gameOver || currentPlayer !== 1) return; // 只有人类玩家能点击
+            
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            // 计算最近的交叉点
+            const col = Math.round(x / CELL_SIZE);
+            const row = Math.round(y / CELL_SIZE);
+            
+            // 检查位置是否有效且未被占用
+            if (row >= 0 && row < BOARD_SIZE && col >= 0 && col < BOARD_SIZE && board[row][col] === 0) {
+                // 放置棋子
+                board[row][col] = currentPlayer;
+                moveHistory.push({ row, col, player: currentPlayer });
+                
+                // 检查是否获胜
+                if (checkWin(row, col, currentPlayer)) {
+                    gameOver = true;
+                    winner = currentPlayer;
+                    statusDiv.textContent = currentPlayer === 1 ? '黑棋获胜！' : '白棋获胜！';
+                } else {
+                    // 切换玩家
+                    currentPlayer = currentPlayer === 1 ? 2 : 1;
+                    
+                    if (gameMode === 'pvc' && currentPlayer === 2) {
+                        // 人机模式，AI下棋
+                        statusDiv.textContent = 'AI正在思考...';
+                        makeAIMove();
+                    } else {
+                        statusDiv.textContent = currentPlayer === 1 ? '轮到黑棋' : '轮到白棋';
+                    }
+                }
+                
+                // 重绘棋盘
+                drawBoard();
+            }
+        });
+        
+        // 重新开始游戏
+        restartBtn.addEventListener('click', function() {
+            initBoard();
+            currentPlayer = 1;
+            gameOver = false;
+            winner = 0;
+            
+            if (gameMode === 'pvc') {
+                statusDiv.textContent = '轮到黑棋';
+            } else {
+                statusDiv.textContent = '轮到黑棋';
+            }
+            
+            drawBoard();
+        });
+        
+        // 悔棋
+        undoBtn.addEventListener('click', function() {
+            if (moveHistory.length >= 1) {
+                // 悔一步
+                const lastMove = moveHistory.pop();
+                board[lastMove.row][lastMove.col] = 0;
+                
+                // 如果是人机模式且AI刚下了棋，需要悔两步
+                if (gameMode === 'pvc' && lastMove.player === 2) {
+                    if (moveHistory.length >= 1) {
+                        const playerMove = moveHistory.pop();
+                        board[playerMove.row][playerMove.col] = 0;
+                        currentPlayer = 1;
+                    }
+                } else {
+                    currentPlayer = lastMove.player === 1 ? 2 : 1;
+                }
+                
+                gameOver = false;
+                winner = 0;
+                statusDiv.textContent = currentPlayer === 1 ? '轮到黑棋' : '轮到白棋';
+                drawBoard();
+            }
+        });
+        
+        // 游戏模式切换
+        for (const radio of gameModeRadios) {
+            radio.addEventListener('change', function() {
+                if (this.checked) {
+                    gameMode = this.value;
+                    restartBtn.click(); // 重新开始游戏
+                }
+            });
+        }
+        
+        // 初始化游戏
+        initBoard();
+        drawBoard();
+    </script>
 </body>
 </html>
